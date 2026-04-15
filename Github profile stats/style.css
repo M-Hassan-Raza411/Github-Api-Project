@@ -1,0 +1,159 @@
+:root {
+  --primary-color: #24292e;
+  --input-bg: #787e85;
+  --secondary-color: #ffffff;
+  --accent-color: #0366d6;
+  --font-family: Poppins,system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size: 16px;
+  --header-size: 24px;
+  --card-bg: #ffffff;
+  --card-shadow: rgba(0, 0, 0, 0.1);
+  --button-bg: #28a745;
+  --button-color: #ffffff;
+}
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body,html{
+    width: 100%;
+    height: 100%;
+}
+body{
+    background-color: var(--primary-color);
+    color: var(--secondary-color);
+    font-family: var(--font-family);
+    /* overflow: hidden; */
+}
+main{
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+.inputParent{
+    margin-top: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+}
+.inputParent input{
+    cursor: pointer;
+    background-color: var(--primary-color);
+    border: 1px solid var(--input-bg);
+    color: var(--input-bg);
+    font-size: 3vmin;
+    padding: 10px 20px;
+}
+input:hover{
+    scale: 1.03;
+}
+.inputParent button{
+    font-size: 3vmin;
+    padding: 10px 30px;
+    background-color: var(--button-bg);
+    color: var(--button-color);
+    outline: none;
+    border: none;
+    cursor: pointer;
+    font-weight:600;
+    letter-spacing: 2px;
+}
+.content{
+    /* height: 80%; */
+    width: 100%;
+    display: flex;
+    gap: 30px;
+    position: relative;
+    /* backgroun/d-color: #0366d6; */
+}
+.left{
+    width: 20%;
+    margin-left: 50px;
+    /* text-align: center; */
+    /* border: 1px solid var(--input-bg); */
+    /* padding: 50px; */
+    display: flex;
+    /* align-items: center;
+    justify-content: center; */
+    flex-direction: column; 
+    align-self: flex-start;
+    gap: 10px;
+    position: sticky;
+    top: 60px;
+}
+.left .userImg{
+    width: 100%;
+    border-radius: 50%;
+    border: 1px solid var(--input-bg);
+    display: none;
+    /* margin: 20px auto; */
+}
+.followingParent{
+    display: flex;
+    gap: 10px;
+}
+.right{
+    width: 80%;
+    /* background-color:green; */
+}
+.repositories{
+    width: 100%;
+    margin: 0 auto;
+    /* background-color: var(--card-bg); */
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px var(--card-shadow);
+}
+.repositories h2{
+    text-align: center;
+    margin-bottom: 20px;
+    display: none;
+}   
+.repoList{
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 20px;
+}
+.repoList li{
+    /* color: #24292e; */
+    width: 100%;
+    /* background-color: var(--card-bg); */
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px var(--card-shadow);
+    border-top: 2px solid var(--accent-color);
+}
+.repoItem{
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.repoStats{
+    display: flex;
+    gap: 20px;
+}
+.btn{
+    background-color: var(--button-bg);
+    color: var(--button-color);
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    width: fit-content;
+    transition: background-color 0.3s ease;
+}
+.btn:hover{
+    scale: 1.06;
+    background-color: #0356b8;
+}
+.error{
+    color: #ff4d4d;
+    font-size: 3vmin;
+    font-weight: 600;
+}   
