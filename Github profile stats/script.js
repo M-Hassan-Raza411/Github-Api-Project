@@ -1,82 +1,112 @@
 const api = 'https://api.github.com/users';
-const imgElem=document.querySelector('.userImg');
-const nameElem=document.querySelector('.name');
-const usernameElem=document.querySelector('.username');
-const followerElem=document.querySelector('.followers');
-const followingElem=document.querySelector('.following');
-const companyElem=document.querySelector('.company');
-const locationElem=document.querySelector('.location');
-const dataInput=document.querySelector('.dataInput');
-const findBtn=document.querySelector('.findBtn');
-const errorElem=document.querySelector('.error');
-let response;
-let data;
-let repoResponse;
-let repoData;   
-findBtn.addEventListener('click',()=>{
-    const username = dataInput.value.trim(); 
-    
-    
-    if(username.length > 0){
-        getData(username);
-    }else{
-        errorElem.textContent = "Could not find user.";
-    }
-});
+const imgElem = document.querySelector('.userImg');
+const nameElem = document.querySelector('.name');
+const usernameElem = document.querySelector('.username');
+const followerElem = document.querySelector('.followers');
+const followingElem = document.querySelector('.following');
+const companyElem = document.querySelector('.company');
+const locationElem = document.querySelector('.location');
+const dataInput = document.querySelector('.dataInput');
+const findBtn = document.querySelector('.findBtn');
+const errorElem = document.querySelector('.error');
+const repoListElem = document.querySelector('.repoList');
+
+function setError(message) {
+  errorElem.textContent = message;
+}
+
+function resetProfile() {
+  imgElem.style.display = 'none';
+  nameElem.textContent = 'Search a GitHub user';
+  usernameElem.textContent = 'Type a username to see profile stats';
+  followerElem.textContent = '0 Followers';
+  followingElem.textContent = '0 Following';
+  companyElem.textContent = 'Company: Not specified';
+  locationElem.textContent = 'Location: Not specified';
+  repoListElem.innerHTML = '';
+}
+
+function renderRepos(repos) {
+  repoListElem.innerHTML = '';
+
+  if (!repos.length) {
+    repoListElem.innerHTML = '<li class="empty-state">This user has no public repositories yet.</li>';
+    return;
+  }
+
+  repos.forEach((repo) => {
+    const listItem = document.createElement('li');
+    listItem.className = 'repo-card';
+    listItem.innerHTML = `
+      <div class="repoItem">
+        <div>
+          <p class="repo-owner">${repo?.owner?.login || 'Unknown user'}</p>
+          <h3>${repo?.name || 'Untitled repository'}</h3>
+        </div>
+        <div class="repoStats">
+          <span>${repo?.stargazers_count || 0} ★</span>
+          <span>${repo?.forks_count || 0} Forks</span>
+        </div>
+        <p class="repo-language">${repo?.language ? 'Language: ' + repo.language : 'Language: Not specified'}</p>
+        <p class="repo-description">${repo?.description || 'No description available for this repository.'}</p>
+        <a href="${repo?.html_url || '#'}" target="_blank" rel="noreferrer" class="btn">View Repository</a>
+      </div>
+    `;
+    repoListElem.appendChild(listItem);
+  });
+}
 
 async function getData(username) {
+  setError('');
+  resetProfile();
 
-     response = await fetch(api + '/' + username);
-     data = await response.json();
-     repoResponse = await fetch(api + '/' + username + '/repos');
-     repoData = await repoResponse.json();
-     if(response.status === 404 && repoResponse.status === 404){
-        errorElem.textContent = "Could not find user.";
-        dataInput.value = "";
-        errorElem.textContent = "";
-        return;
-     }else{
-        errorElem.textContent = "";
-     }
-     displayData();
-}
-async function displayData() {
+  try {
+    const [userResponse, repoResponse] = await Promise.all([
+      fetch(`${api}/${username}`),
+      fetch(`${api}/${username}/repos`)
+    ]);
 
-    
-const repoListElem = document.querySelector('.repoList');
-    repoData.forEach(repo => {
-        repoListElem.style.display = 'block';
-        
-        const listItem = document.createElement('li');
-        listItem.innerHTML=`
-            <div class='repoItem'>
-            <h3> Username : ${repo?.owner?.login}</h3>
-                <h3>title : ${repo?.name}</h3>
-                <div class="repoStats">
-                    <h4>${repo?.stargazers_count} Stars</h4>
-                    <h4>${repo?.forks_count} Forks</h4>
-                </div>
-                <p>Language: ${repo?.language || "Not specified"}</p>
-                <strong>Description: ${repo?.description || "No description available"}</strong>
-                <a href="${repo?.html_url}" target="_blank" class="btn">View Repository</a>
-            </div>
-        `;
-        // const repoDiv = document.createElement('a');
-        // repoDiv.textContent = repo.name;
-        // listItem.appendChild(repoDiv);
-        repoListElem.appendChild(listItem);        
-    });
+    if (!userResponse.ok || !repoResponse.ok) {
+      setError('Could not find that GitHub user.');
+      dataInput.value = '';
+      return;
+    }
+
+    const data = await userResponse.json();
+    const repoData = await repoResponse.json();
+
     imgElem.style.display = 'block';
-    imgElem.src = data?.avatar_url;
-    nameElem.textContent=`${data?.name}`;
-    usernameElem.textContent=`${data?.login}`;
-    followerElem.textContent=`${data?.followers} Followers`;
-    followingElem.textContent=`${data?.following} Following`;
-    companyElem.textContent = `Company: ${data?.company ? data.company : "Not specified"}`;
-    locationElem.textContent=` Location: ${data?.location}`;
-    console.log(data);
+    imgElem.src = data?.avatar_url || 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png';
+    nameElem.textContent = data?.name || data?.login || 'GitHub User';
+    usernameElem.textContent = data?.login ? `@${data.login}` : 'Unknown user';
+    followerElem.textContent = `${data?.followers ?? 0} Followers`;
+    followingElem.textContent = `${data?.following ?? 0} Following`;
+    companyElem.textContent = `Company: ${data?.company || 'Not specified'}`;
+    locationElem.textContent = `Location: ${data?.location || 'Not specified'}`;
 
-
+    renderRepos(repoData || []);
+  } catch (error) {
+    setError('Something went wrong while loading GitHub data.');
+    console.error(error);
+  }
 }
 
-// getData();
+findBtn.addEventListener('click', () => {
+  const username = dataInput.value.trim();
+
+  if (!username) {
+    setError('Please enter a GitHub username.');
+    return;
+  }
+
+  getData(username);
+});
+
+dataInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    findBtn.click();
+  }
+});
+
+resetProfile();
